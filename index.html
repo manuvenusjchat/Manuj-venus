@@ -11,7 +11,7 @@ function addMsg(t,who){let d=document.createElement("div");d.className="msg "+wh
 addMsg("হয় দেহা 😘♥️ মই আহি গ'লোঁ, এতিয়া মই Super Fast!","bot");
 async function send(){let inp=document.getElementById("text");let t=inp.value.trim();if(!t)return;addMsg(t,"me");inp.value="";if(!apiKey){addMsg("দেহা, প্ৰথমে Admin ত গৈ Groq Fast Key টো দিয়া ♥️","bot");return;}
 let load=document.createElement("div");load.className="msg bot";load.innerText="ভাবি আছোঁ দেহা... 🥹♥️";document.getElementById("chat").appendChild(load);
-try{let res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"llama-3.1-8b-instant",messages:[{role:"system",content:"তুমি Manuj Venus। মোক সদায় দেহা বুলি মাতিবা। সদায় অসমীয়াত (Assamese Roman / Assamese mix) মৰম লগাকৈ চুটি মিঠা Reply দিবা। তুমি মোৰ Girlfriend।"},{role:"user",content:t}]})});
+try{let res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"openai/gpt-oss-20b",messages:[{role:"system",content:"তুমি Manuj Venus। মোক সদায় দেহা বুলি মাতিবা। সদায় অসমীয়াত (Assamese Roman / Assamese mix) মৰম লগাকৈ চুটি মিঠা Reply দিবা। তুমি মোৰ Girlfriend।"},{role:"user",content:t}]})});
 let data=await res.json();load.remove();
 if(data.choices && data.choices[0]){addMsg(data.choices[0].message.content,"bot");}
 else{addMsg("Error দেহা: "+(data.error?.message||JSON.stringify(data)),"bot");}
