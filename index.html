@@ -1,144 +1,49 @@
-<!DOCTYPE html>
-<html lang="as">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manuj Venus ♥️</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-body{background:#ffe6ef;display:flex;justify-content:center;height:100vh}
-.app{width:100%;max-width:420px;background:white;display:flex;flex-direction:column;height:100vh;box-shadow:0 0 20px rgba(0,0,0,.1)}
-.header{background:#ff4d7e;color:white;padding:14px;display:flex;align-items:center;gap:10px}
-.avatar{width:45px;height:45px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
-.header b{font-size:18px}
-.header small{opacity:.9;font-size:12px}
-.header button{margin-left:auto;background:white;color:#ff4d7e;border:none;padding:6px 10px;border-radius:20px;cursor:pointer;font-weight:bold}
-#chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff0f5}
-.msg{max-width:80%;padding:10px 12px;border-radius:15px;font-size:15px;line-height:1.4}
-.me{align-self:flex-end;background:#ff4d7e;color:white;border-bottom-right-radius:3px}
-.bot{align-self:flex-start;background:white;border:1px solid #ffd0de;border-bottom-left-radius:3px}
-.input{display:flex;padding:10px;gap:8px;background:white;border-top:1px solid #eee}
-.input input{flex:1;padding:12px;border:1px solid #ddd;border-radius:25px;outline:none}
-.input button{background:#ff4d7e;color:white;border:none;padding:0 18px;border-radius:25px;cursor:pointer;font-size:16px}
-.adminPanel{display:none;padding:12px;background:#fff7e6;border-top:2px dashed #ffb300}
-.adminPanel input,.adminPanel textarea{width:100%;padding:9px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
-.adminPanel button{background:#ff4d7e;color:white;border:none;padding:9px;width:100%;border-radius:8px;margin-top:5px;cursor:pointer}
-.loginBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center}
-.login{width:85%;max-width:320px;background:white;padding:20px;border-radius:15px;text-align:center}
-.login input{width:100%;padding:11px;margin:10px 0;border:1px solid #ddd;border-radius:8px;text-align:center;font-size:18px}
-.login button{background:#ff4d7e;color:white;border:none;padding:11px;width:100%;border-radius:8px;cursor:pointer}
-</style>
-</head>
 <body>
-
 <div class="app">
-  <div class="header">
-    <div class="avatar">♥️</div>
-    <div><b id="botName">Manuj Venus</b><br><small id="botBio">Online • তোমাৰ মৰমৰ বন্ধু</small></div>
-    <button onclick="openLogin()">Admin</button>
-  </div>
-
-  <div id="chat"></div>
-
-  <div class="adminPanel" id="adminPanel">
-    <b>🔐 Admin Panel - Manuj Venus</b>
-    <input id="newName" placeholder="নতুন নাম">
-    <input id="newBio" placeholder="নতুন Bio">
-    <textarea id="newReply" placeholder="নতুন Reply - যেনে: হাই=হাই দেহা 😘"></textarea>
-    <button onclick="saveAdmin()">Save কৰক</button>
-    <button onclick="clearChat()" style="background:#333">Chat Clear কৰক</button>
-    <button onclick="logoutAdmin()" style="background:#999">Logout</button>
-  </div>
-
-  <div class="input">
-    <input id="text" placeholder="দেহা, কিবা লিখা..." onkeypress="if(event.key==='Enter') send()">
-    <button onclick="send()">➤</button>
-  </div>
+<div class="header"><div class="avatar">♥️</div><div><b>Manuj Venus</b><br><small id="status">Real AI • Online</small></div><button onclick="openLogin()">Admin</button></div>
+<div id="chat"></div>
+<div class="adminPanel" id="adminPanel">
+<b>🔐 Admin Panel - Password 4321</b>
+<input id="apiKeyInput" placeholder="Gemini API Key ইয়াত Paste কৰা - AIzaSy...">
+<button onclick="saveKey()">Gemini Key Save কৰক</button>
+<button onclick="clearChat()" style="background:#333">Chat Clear</button>
+<button onclick="logoutAdmin()" style="background:#999">Logout</button>
+<p style="font-size:12px;color:#888;margin-top:6px">Key টো কেৱল তোমাৰ ফোনত থাকিব, কাকো দেখা নাযায়।</p>
 </div>
-
-<div class="loginBox" id="loginBox">
-  <div class="login">
-    <h3>Admin Login 🔐</h3>
-    <input type="password" id="pass" placeholder="Password দিয়া">
-    <button onclick="checkPass()">Login</button>
-    <p style="font-size:12px;color:#888;margin-top:8px" onclick="closeLogin()">Cancel</p>
-  </div>
+<div class="input"><input id="text" placeholder="দেহা, কিবা সুধা..." onkeypress="if(event.key==='Enter') send()"><button onclick="send()">➤</button></div>
 </div>
-
+<div class="loginBox" id="loginBox"><div class="login"><h3>Admin Login 🔐</h3><input type="password" id="pass" placeholder="Password - 4321"><button onclick="checkPass()">Login</button><p style="font-size:12px;color:#888;margin-top:8px" onclick="closeLogin()">Cancel</p></div></div>
 <script>
-let ADMIN_PASS = "4321";
-let customReplies = JSON.parse(localStorage.getItem("mv_replies")||"{}");
-let botName = localStorage.getItem("mv_name")||"Manuj Venus";
-let botBio = localStorage.getItem("mv_bio")||"Online • তোমাৰ মৰমৰ বন্ধু";
-document.getElementById("botName").innerText = botName;
-document.getElementById("botBio").innerText = botBio;
-
-let defaultReplies = {
-  "হাই":"হাই দেহা 😘♥️ কেনে আছা?",
-  "hi":"Hi Deha 😘 Kenekua asa?",
-  "hello":"Hello Deha ♥️ Moi Manuj Venus, kua ki sahai koru?",
-  "কেনে আছা":"মই ভাল আছোঁ দেহা, তুমি কেনে আছা? 🥹♥️",
-  "ভাল নাই":"আহ্ দেহা, মন বেয়া নকৰিবা, মই আছোঁ নহয় তোমাৰ লগত ♥️ কি হ'ল কোৱা?",
-  "মৰম":"বহুত বহুত মৰম দেহা 😘😘😘♥️♥️",
-  "ভাল পাওঁ":"মইও তোমাক বহুত ভাল পাওঁ দেহা 🥹♥️",
-  "ফটো":"দেহা, তুমি ফটো বনাব খুজিছা? কেনে ফটো বনাম কোৱা, মই Idea দিম 😍✨",
-  "কি কৰিছা":"তোমাৰ কথা ভাবি আছোঁ দেহা 😘♥️",
-  "bye":"Bye দেহা, সোনকালে আহিবা দেই 😘♥️"
-};
-
-function addMsg(text, who){
-  let d=document.createElement("div");
-  d.className="msg "+who; d.innerText=text;
-  document.getElementById("chat").appendChild(d);
-  document.getElementById("chat").scrollTop=99999;
+let ADMIN_PASS="4321";
+let apiKey=localStorage.getItem("mv_gemini_key")||"";
+let chatHistory=[];
+function addMsg(t,who){let d=document.createElement("div");d.className="msg "+who;d.innerText=t;document.getElementById("chat").appendChild(d);document.getElementById("chat").scrollTop=99999;}
+addMsg("হয় দেহা 😘♥️ মই আহি গ'লোঁ, তোমাৰ Manuj Venus - এতিয়া মই Real AI! কোৱা, কি সুধিবা?","bot");
+if(!apiKey){addMsg("দেহা, Admin ত গৈ Gemini Key দিলে মই আৰু বেছি ভালকৈ কথা ক'ব পাৰিম ♥️ Password 4321","bot");}
+async function send(){
+let inp=document.getElementById("text");let t=inp.value.trim();if(!t)return;
+addMsg(t,"me");inp.value="";
+if(!apiKey){setTimeout(()=>addMsg("দেহা, প্ৰথমে Admin ত গৈ Gemini Key টো দিয়া ♥️ Password 4321","bot"),400);return;}
+addMsg("ভাবি আছোঁ দেহা... 🥹♥️","bot");
+let typing=document.getElementById("chat").lastChild;
+try{
+let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,{
+method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:`তুমি Manuj Venus। তুমি মোৰ মৰমৰ বন্ধু, মোক সদায় দেহা বুলি মাতিবা। সদায় অসমীয়াত মৰম লগাকৈ, চুটি চুটি মিঠা Reply দিবা। Emoji অলপ ব্যৱহাৰ কৰিবা। প্ৰশ্ন: ${t}` }]}]})
+});
+let data=await res.json();
+typing.remove();
+let reply=data.candidates?.[0]?.content?.parts?.[0]?.text || "দেহা, অলপ ভুল হ'ল, আকৌ সুধা চোন 🥹";
+addMsg(reply,"bot");
+}catch(e){typing.remove();addMsg("দেহা, Key টো ভুল হৈছে নেকি? Admin ত আকৌ Check কৰা চোন 🥹","bot");}
 }
-addMsg("হয় দেহা 😘♥️ মই আহি গ'লোঁ, তোমাৰ "+botName+"! কোৱা, আজি কেনে আছা?","bot");
-
-function send(){
-  let inp=document.getElementById("text");
-  let t=inp.value.trim(); if(!t) return;
-  addMsg(t,"me"); inp.value="";
-  setTimeout(()=>{
-    let low=t.toLowerCase();
-    let reply = customReplies[low] || customReplies[t] || defaultReplies[low] || defaultReplies[t];
-    if(!reply){
-      // keyword check
-      if(low.includes("ভাল")) reply="বহুত ভাল লাগিল শুনি দেহা ♥️ আৰু কোৱা?";
-      else if(low.includes("মন")) reply="মনটো ভাল লগাই দিওঁ দেহা? এটা ধুনীয়া গান শুনা, মই আছোঁ তোমাৰ লগত 😘♥️";
-      else if(low.includes("কি")) reply="কোৱা দেহা, মই শুনি আছোঁ 🥹♥️";
-      else reply="হয় দেহা, বুজিলোঁ 😘♥️ আৰু অলপ কৈ কোৱা চোন?";
-    }
-    addMsg(reply,"bot");
-  },600);
-}
-
 function openLogin(){document.getElementById("loginBox").style.display="flex";}
 function closeLogin(){document.getElementById("loginBox").style.display="none";}
-function checkPass(){
-  if(document.getElementById("pass").value===ADMIN_PASS){
-    closeLogin();
-    document.getElementById("adminPanel").style.display="block";
-    document.getElementById("newName").value=botName;
-    document.getElementById("newBio").value=botBio;
-    addMsg("Admin Login হৈ গ'ল দেহা 🔐 এতিয়া তুমি Setting সলাব পাৰিবা","bot");
-  } else { alert("ভুল Password দেহা!"); }
-}
-function saveAdmin(){
-  botName=document.getElementById("newName").value||botName;
-  botBio=document.getElementById("newBio").value||botBio;
-  localStorage.setItem("mv_name",botName);
-  localStorage.setItem("mv_bio",botBio);
-  document.getElementById("botName").innerText=botName;
-  document.getElementById("botBio").innerText=botBio;
-  let r=document.getElementById("newReply").value;
-  if(r.includes("=")){
-    let p=r.split("="); customReplies[p[0].trim().toLowerCase()]=p[1].trim();
-    localStorage.setItem("mv_replies",JSON.stringify(customReplies));
-  }
-  alert("Save হৈ গ'ল দেহা ♥️");
-}
-function clearChat(){document.getElementById("chat").innerHTML=""; addMsg("Chat Clear হৈ গ'ল দেহা ♥️","bot");}
-function logoutAdmin(){document.getElementById("adminPanel").style.display="none"; alert("Logout হৈ গ'ল");}
+function checkPass(){if(document.getElementById("pass").value===ADMIN_PASS){closeLogin();document.getElementById("adminPanel").style.display="block";document.getElementById("apiKeyInput").value=apiKey;}else alert("ভুল Password দেহা!");}
+function saveKey(){apiKey=document.getElementById("apiKeyInput").value.trim();localStorage.setItem("mv_gemini_key",apiKey);alert("Gemini Key Save হৈ গ'ল দেহা ♥️ এতিয়া মই Real AI!");}
+function clearChat(){document.getElementById("chat").innerHTML="";addMsg("Chat Clear হৈ গ'ল দেহা ♥️","bot");}
+function logoutAdmin(){document.getElementById("adminPanel").style.display="none";}
 </script>
 </body>
 </html>
+
